@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="ระบบรายงานความปลอดภัย (Safety Reporting System: SRS) ตามมาตรฐาน FAA, EASA และ ICAO Annex 19" />
+    <title>SRS — Safety Reporting System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="logo-cluster">
+                    <img src="logo/Emblem_of_Department_of_Royal_Rainmaking_and_Agricultural_Aviation.png"
+                        alt="DRRAA Logo" class="main-logo" />
+                    <div class="logo-divider"></div>
+                    <div class="partner-logos">
+                        <img src="logo/US-FAA-Logo.png" alt="FAA" class="sub-logo" />
+                        <img src="logo/EASA_Logo.png" alt="EASA" class="sub-logo" />
+                    </div>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">SRS</span>
+                    <span class="brand-sub">Safety Reporting System — DRRAA</span>
+                </div>
+            </div>
+            <nav class="header-nav">
+                <button class="nav-btn active" data-view="report" id="navReport">
+                    <span class="nav-icon material-symbols-outlined">description</span> <span
+                        class="nav-label">รายงาน</span>
+                </button>
+                <button class="nav-btn" data-view="dashboard" id="navDash">
+                    <span class="nav-icon material-symbols-outlined">bar_chart</span> <span
+                        class="nav-label">Dashboard</span>
+                </button>
+                <button class="nav-btn" data-view="records" id="navRecords">
+                    <span class="nav-icon material-symbols-outlined">folder_open</span> <span
+                        class="nav-label">ประวัติ</span>
+                </button>
+            </nav>
+            <div class="admin-auth" id="adminAuthBlock">
+                <input type="password" id="adminPwd" placeholder="Admin Pass" class="admin-input" />
+                <button onclick="loginAdmin()" class="admin-btn"><span class="material-symbols-outlined"
+                        style="font-size: 1.1rem; line-height: 1;">lock_open</span></button>
+            </div>
+            <div class="header-badge">
+                <span class="badge-dot"></span>
+                <span id="connectionStatus">เชื่อมต่อแล้ว</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+        <!-- ===================== VIEW: REPORT ===================== -->
+        <section class="view active" id="viewReport">
+            <div class="page-hero">
+                <div class="hero-text">
+                    <h1>รายงานความไม่ปลอดภัย (Unsafe Condition)</h1>
+                    <p>ทุกรายงานมีค่า — บอกเราว่าคุณ "เกือบจะทำพลาด" เพื่อป้องกันอุบัติเหตุใหญ่ในอนาคต</p>
+                </div>
+                <div class="hero-badges">
+                    <div class="logo-badge">
+                        <img src="logo/US-FAA-Logo.png" alt="FAA" />
+                        <span>FAA Standards</span>
+                    </div>
+                    <div class="logo-badge">
+                        <img src="logo/EASA_Logo.png" alt="EASA" />
+                        <span>EASA Compliant</span>
+                    </div>
+                    <div class="logo-badge">
+                        <span class="icao-text">ICAO</span>
+                        <span>Annex 19</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Type Cards -->
+            <div class="report-type-grid" id="reportTypeGrid">
+                <div class="type-card selected" data-type="voluntary" id="typeVoluntary">
+                    <div class="type-icon material-symbols-outlined" style="font-size: 2rem;">front_hand</div>
+                    <div class="type-label">รายงานทั่วไป</div>
+                    <div class="type-desc">แจ้งพฤติการณ์หรือข้อบกพร่องที่สังเกตพบ</div>
+                </div>
+
+                <div class="type-card" data-type="confidential" id="typeConfidential">
+                    <div class="type-icon material-symbols-outlined" style="font-size: 2rem;">lock</div>
+                    <div class="type-label">รายงานปกปิดชื่อ</div>
+                    <div class="type-desc">ส่งตรงถึงฝ่ายนิรภัย (ไม่ผ่านหัวหน้างาน)</div>
+                </div>
+                <div class="type-card" data-type="mandatory" id="typeMandatory">
+                    <div class="type-icon material-symbols-outlined" style="font-size: 2rem;">warning</div>
+                    <div class="type-label">รายงานการชำรุดบกพร่อง</div>
+                    <div class="type-desc">เหตุปัจจัยข้อขัดข้องที่บังคับต้องรายงาน (MOR)</div>
+                </div>
+            </div>
+
+            <!-- Just Culture Banner -->
+            <div class="jc-banner">
+                <div class="jc-icon material-symbols-outlined">balance</div>
+                <div class="jc-text">
+                    <strong>Just Culture — ไม่มีการลงโทษทางวินัย</strong> สำหรับความผิดพลาดที่รายงานโดยสุจริตใจ
+                    ข้อมูลผู้รายงานจะถูกปกปิด (De-identified)
+                </div>
+            </div>
+
+            <div class="step-progress-wrapper" style="margin-bottom: 2rem;">
+                <div class="step-progress-bar"
+                    style="height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden;">
+                    <div class="step-progress-fill" id="stepProgressFill"
+                        style="height: 100%; width: 20%; background: var(--blue-500); transition: width 0.3s ease;">
+                    </div>
+                </div>
+                <div class="step-text" id="stepText"
+                    style="text-align: right; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; font-weight: 500;">
+                    ขั้นตอน 1 จาก 5</div>
+            </div>
+
+            <!-- ===== FORM ===== -->
+            <form class="report-form" id="reportForm" novalidate>
+
+                <!-- SECTION 1: General Information -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-num">01</div>
+                        <div>
+                            <h2 class="section-title">ข้อมูลพื้นฐานของเหตุการณ์</h2>
+                            <p class="section-sub">General Information — ระบุวัน เวลา และสถานที่เกิดเหตุ</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field-group">
+                            <label class="field-label required" for="occurrenceDate">วันที่เกิดเหตุ (Occurrence
+                                Date)</label>
+                            <input type="date" id="occurrenceDate" name="occurrenceDate" class="field-input" required />
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label required" for="occurrenceTime">เวลาเกิดเหตุ (Local Time)</label>
+                            <input type="time" id="occurrenceTime" name="occurrenceTime" class="field-input" required />
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label required" for="location">สถานที่เกิดเหตุ (Location)</label>
+                            <input type="text" id="location" name="location" class="field-input"
+                                placeholder="เช่น Hangar A, Ramp 3, Workshop B" required />
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="aircraftType">ประเภทอากาศยาน (Aircraft Type/Model)</label>
+                            <input type="text" id="aircraftType" name="aircraftType" class="field-input"
+                                placeholder="เช่น AS350, AW139, Bell 412" />
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="aircraftReg">เลขทะเบียน (Registration No.)</label>
+                            <input type="text" id="aircraftReg" name="aircraftReg" class="field-input"
+                                placeholder="เช่น HS-ABC" />
+                        </div>
+
+                        <div class="field-group full-width">
+                            <label class="field-label" for="ataChapter">ATA Chapter (หมวดหมู่ระบบ)</label>
+                            <select id="ataChapter" name="ataChapter" class="field-input">
+                                <option value="">— เลือก ATA Chapter —</option>
+                                <option value="ATA-05">ATA 05 — Time Limits / Maintenance Checks</option>
+                                <option value="ATA-06">ATA 06 — Dimensions & Areas</option>
+                                <option value="ATA-12">ATA 12 — Servicing</option>
+                                <option value="ATA-20">ATA 20 — Standard Practices</option>
+                                <option value="ATA-21">ATA 21 — Air Conditioning</option>
+                                <option value="ATA-22">ATA 22 — Auto Flight</option>
+                                <option value="ATA-23">ATA 23 — Communications</option>
+                                <option value="ATA-24">ATA 24 — Electrical Power</option>
+                                <option value="ATA-25">ATA 25 — Equipment / Furnishings</option>
+                                <option value="ATA-26">ATA 26 — Fire Protection</option>
+                                <option value="ATA-27">ATA 27 — Flight Controls</option>
+                                <option value="ATA-28">ATA 28 — Fuel</option>
+                                <option value="ATA-29">ATA 29 — Hydraulic Power</option>
+                                <option value="ATA-30">ATA 30 — Ice & Rain Protection</option>
+                                <option value="ATA-31">ATA 31 — Instruments</option>
+                                <option value="ATA-32">ATA 32 — Landing Gear</option>
+                                <option value="ATA-33">ATA 33 — Lights</option>
+                                <option value="ATA-34">ATA 34 — Navigation</option>
+                                <option value="ATA-35">ATA 35 — Oxygen</option>
+                                <option value="ATA-36">ATA 36 — Pneumatic</option>
+                                <option value="ATA-45">ATA 45 — Central Maintenance System</option>
+                                <option value="ATA-52">ATA 52 — Doors</option>
+                                <option value="ATA-53">ATA 53 — Fuselage</option>
+                                <option value="ATA-62">ATA 62 — Main Rotors</option>
+                                <option value="ATA-63">ATA 63 — Main Rotor Drive</option>
+                                <option value="ATA-64">ATA 64 — Tail Rotor</option>
+                                <option value="ATA-65">ATA 65 — Tail Rotor Drive</option>
+                                <option value="ATA-67">ATA 67 — Rotors Flight Control</option>
+                                <option value="ATA-71">ATA 71 — Power Plant</option>
+                                <option value="ATA-72">ATA 72 — Engine</option>
+                                <option value="ATA-73">ATA 73 — Engine Fuel & Control</option>
+                                <option value="ATA-74">ATA 74 — Ignition</option>
+                                <option value="ATA-76">ATA 76 — Engine Controls</option>
+                                <option value="ATA-79">ATA 79 — Oil</option>
+                                <option value="ATA-80">ATA 80 — Starting</option>
+                                <option value="OTHER">Other / ไม่ทราบ</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: Type of Report -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-num">02</div>
+                        <div>
+                            <h2 class="section-title">ประเภทของรายงาน</h2>
+                            <p class="section-sub">Type of Report — เลือกให้ตรงกับเหตุการณ์ที่เกิดขึ้น</p>
+                        </div>
+                    </div>
+                    <div class="checkbox-grid">
+                        <label class="check-card" id="checkAccident">
+                            <input type="radio" name="reportCategory" value="Accident" id="rcAccident" />
+                            <div class="check-icon material-symbols-outlined" style="font-size: 2rem;">dangerous</div>
+                            <div class="check-content">
+                                <span class="check-title">Accident</span>
+                                <span class="check-desc">อุบัติเหตุ — มีความเสียหายรุนแรง / บาดเจ็บ</span>
+                            </div>
+                        </label>
+                        <label class="check-card" id="checkIncident">
+                            <input type="radio" name="reportCategory" value="Incident" id="rcIncident" />
+                            <div class="check-icon material-symbols-outlined" style="font-size: 2rem;">bolt</div>
+                            <div class="check-content">
+                                <span class="check-title">Incident</span>
+                                <span class="check-desc">อุบัติการณ์ — เหตุขัดข้อง ไม่ถึงขั้นอุบัติเหตุ</span>
+                            </div>
+                        </label>
+                        <label class="check-card" id="checkHazard">
+                            <input type="radio" name="reportCategory" value="Hazard/Near Miss" id="rcHazard" />
+                            <div class="check-icon material-symbols-outlined" style="font-size: 2rem;">warning</div>
+                            <div class="check-content">
+                                <span class="check-title">Hazard / Near Miss</span>
+                                <span class="check-desc">เกือบเกิดอุบัติเหตุ หรือพบสภาพอันตราย</span>
+                            </div>
+                        </label>
+                        <label class="check-card" id="checkObservation">
+                            <input type="radio" name="reportCategory" value="Safety Observation" id="rcObservation" />
+                            <div class="check-icon material-symbols-outlined" style="font-size: 2rem;">visibility</div>
+                            <div class="check-content">
+                                <span class="check-title">Safety Observation</span>
+                                <span class="check-desc">สังเกตสิ่งผิดปกติ ยังไม่เป็นอันตราย</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="field-group" style="margin-top:1.5rem">
+                        <label class="field-label required" for="severityLevel">ระดับความรุนแรง (Severity Level)</label>
+                        <div class="severity-bar" id="severityBar">
+                            <div class="sev-opt" data-val="1" onclick="setSeverity(1)">
+                                <span class="sev-color sev-1"></span><span>1 — เล็กน้อย</span>
+                            </div>
+                            <div class="sev-opt" data-val="2" onclick="setSeverity(2)">
+                                <span class="sev-color sev-2"></span><span>2 — ต่ำ</span>
+                            </div>
+                            <div class="sev-opt" data-val="3" onclick="setSeverity(3)">
+                                <span class="sev-color sev-3"></span><span>3 — ปานกลาง</span>
+                            </div>
+                            <div class="sev-opt" data-val="4" onclick="setSeverity(4)">
+                                <span class="sev-color sev-4"></span><span>4 — สูง</span>
+                            </div>
+                            <div class="sev-opt" data-val="5" onclick="setSeverity(5)">
+                                <span class="sev-color sev-5"></span><span>5 — วิกฤติ</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="severityLevel" name="severityLevel" value="" />
+                    </div>
+                </div>
+
+                <!-- SECTION 3: Description -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-num">03</div>
+                        <div>
+                            <h2 class="section-title">คำอธิบายเหตุการณ์</h2>
+                            <p class="section-sub">Description of Event — อธิบายข้อเท็จจริง ไม่ใส่ความรู้สึก</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field-group full-width">
+                            <label class="field-label required" for="eventTitle">หัวข้อสั้นๆ (Subject/Title)</label>
+                            <input type="text" id="eventTitle" name="eventTitle" class="field-input"
+                                placeholder='เช่น "พบรอยร้าวที่ Main Rotor Blade", "เกือบลืมประแจในเครื่องยนต์"'
+                                required />
+                        </div>
+                        <div class="field-group full-width">
+                            <label class="field-label required" for="eventDescription">บรรยายรายละเอียด (Detailed
+                                Narrative)</label>
+                            <textarea id="eventDescription" name="eventDescription" class="field-input textarea-lg"
+                                rows="6"
+                                placeholder="อธิบาย: เกิดอะไรขึ้น? เมื่อไหร่? ใครเกี่ยวข้อง? สภาพแวดล้อม (แสง, อากาศ, ความเร่งรีบ) เป็นอย่างไร?"
+                                required></textarea>
+                        </div>
+                        <div class="field-group full-width">
+                            <label class="field-label" for="actionTaken">การแก้ไขเบื้องต้น (Immediate Action
+                                Taken)</label>
+                            <textarea id="actionTaken" name="actionTaken" class="field-input textarea-md" rows="3"
+                                placeholder='เช่น "ทำการ Tag-out เครื่องยนต์ทันที", "แจ้งหัวหน้าทีมและหยุดงาน"'></textarea>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="weatherCondition">สภาพอากาศ (Weather)</label>
+                            <select id="weatherCondition" name="weatherCondition" class="field-input">
+                                <option value="">— เลือก —</option>
+                                <option>ท้องฟ้าแจ่มใส (Clear)</option>
+                                <option>มีเมฆมาก (Overcast)</option>
+                                <option>ฝนตก (Rain)</option>
+                                <option>หมอก (Fog)</option>
+                                <option>พายุ (Storm)</option>
+                                <option>ภายในอาคาร (Indoor)</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="lightCondition">สภาพแสงสว่าง (Lighting)</label>
+                            <select id="lightCondition" name="lightCondition" class="field-input">
+                                <option value="">— เลือก —</option>
+                                <option>เพียงพอ (Adequate)</option>
+                                <option>ไม่เพียงพอ (Inadequate)</option>
+                                <option>กลางวันแจ้ง (Daylight)</option>
+                                <option>กลางคืน (Night)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: Human Factors (Dirty Dozen) -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-num">04</div>
+                        <div>
+                            <h2 class="section-title">ปัจจัยมนุษย์ที่เกี่ยวข้อง</h2>
+                            <p class="section-sub">Human Factors — Dirty Dozen (เลือกได้มากกว่า 1)</p>
+                        </div>
+                    </div>
+                    <div class="dirty-dozen-grid" id="dirtyDozen">
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Fatigue" /><span><span
+                                    class="material-symbols-outlined emoji-icon">bedtime</span>
+                                ความเหนื่อยล้า (Fatigue)</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf"
+                                value="Lack of Communication" /><span><span
+                                    class="material-symbols-outlined emoji-icon">record_voice_over</span> ขาดการสื่อสาร
+                                (Lack of
+                                Communication)</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Distraction" /><span><span
+                                    class="material-symbols-outlined emoji-icon">gps_fixed</span> เสียสมาธิ
+                                (Distraction)</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Lack of Teamwork" /><span><span
+                                    class="material-symbols-outlined emoji-icon">groups</span>
+                                ขาดการทำงานเป็นทีม</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Complacency" /><span><span
+                                    class="material-symbols-outlined emoji-icon">sentiment_satisfied</span> ชะล่าใจ
+                                (Complacency)</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Lack of Knowledge" /><span><span
+                                    class="material-symbols-outlined emoji-icon">menu_book</span>
+                                ขาดความรู้ (Lack of Knowledge)</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Lack of Resources" /><span><span
+                                    class="material-symbols-outlined emoji-icon">build</span>
+                                ขาดอุปกรณ์/คู่มือ</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Pressure" /><span><span
+                                    class="material-symbols-outlined emoji-icon">alarm</span>
+                                ความกดดันด้านเวลา (Time Pressure)</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf"
+                                value="Lack of Assertiveness" /><span><span
+                                    class="material-symbols-outlined emoji-icon">block</span>
+                                ไม่กล้าแสดงความเห็น</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Stress" /><span><span
+                                    class="material-symbols-outlined emoji-icon">sentiment_dissatisfied</span>
+                                ความเครียด
+                                (Stress)</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Lack of Awareness" /><span><span
+                                    class="material-symbols-outlined emoji-icon">visibility</span>
+                                ขาดการตระหนักรู้</span></label>
+                        <label class="dd-item"><input type="checkbox" name="hf" value="Norms" /><span><span
+                                    class="material-symbols-outlined emoji-icon">straight</span> ทำตามความเคยชิน
+                                (Norms)</span></label>
+                    </div>
+
+                    <div class="field-group" style="margin-top:1rem">
+                        <label class="field-label" for="rootCauseWhys">การวิเคราะห์ 5 Whys (ถ้าทำได้เบื้องต้น)</label>
+                        <textarea id="rootCauseWhys" name="rootCauseWhys" class="field-input textarea-md" rows="4"
+                            placeholder="ทำไม? → ...&#10;ทำไม? → ...&#10;ทำไม? → ...&#10;Root Cause → ..."></textarea>
+                    </div>
+                </div>
+
+                <!-- SECTION 5: Reporter Info -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-num">05</div>
+                        <div>
+                            <h2 class="section-title">ข้อมูลผู้รายงาน</h2>
+                            <p class="section-sub">Reporter's Details — สามารถเลือกปกปิดชื่อได้ (Just Culture)</p>
+                        </div>
+                    </div>
+
+                    <div class="confidential-toggle" id="confidentialToggle">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="isConfidential" name="isConfidential"
+                                onchange="toggleConfidential(this)" />
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                        <div class="toggle-text">
+                            <span class="toggle-title"><span class="material-symbols-outlined emoji-icon"
+                                    style="color:var(--amber-500)">lock</span> ต้องการปกปิดชื่อ (Confidential)</span>
+                            <span class="toggle-desc">ข้อมูลผู้รายงานจะถูก De-identified
+                                ก่อนส่งถึงฝ่ายความปลอดภัย</span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid" id="reporterFields">
+                        <div class="field-group">
+                            <label class="field-label" for="reporterName">ชื่อ-นามสกุล (Name)</label>
+                            <input type="text" id="reporterName" name="reporterName" class="field-input"
+                                placeholder="ชื่อ นามสกุล" />
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="reporterContact">เบอร์ติดต่อ / อีเมล</label>
+                            <input type="text" id="reporterContact" name="reporterContact" class="field-input"
+                                placeholder="สำหรับติดต่อกลับเพื่อขอข้อมูลเพิ่ม" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUBMIT / NAV ACTIONS -->
+                <div class="form-actions">
+                    <div class="ref-preview">
+                        <span class="ref-label">Ref No. (Auto-Generated)</span>
+                        <span class="ref-num" id="refNoPreview">SRS-YYYYMMDD-####</span>
+                    </div>
+                    <div class="action-btns">
+                        <button type="button" class="btn-secondary" onclick="resetForm()" id="btnResetForm"><span
+                                class="material-symbols-outlined btn-icon">delete</span> ล้างข้อมูล</button>
+                        <button type="button" class="btn-secondary" onclick="prevStep()" id="btnPrevStep"
+                            style="display: none;"><span class="material-symbols-outlined btn-icon">arrow_back</span>
+                            กลับ</button>
+                        <button type="button" class="btn-primary" onclick="nextStep()" id="btnNextStep">ถัดไป <span
+                                class="material-symbols-outlined btn-icon"
+                                style="margin-left:4px; margin-right:0;">arrow_forward</span></button>
+
+                        <button type="submit" class="btn-primary" id="submitBtn" style="display: none;">
+                            <span class="btn-text"><span class="material-symbols-outlined btn-icon">send</span>
+                                ส่งรายงาน</span>
+                            <span class="btn-loader hidden"><span class="material-symbols-outlined btn-icon"
+                                    style="animation: spin 2s linear infinite;">hourglass_empty</span>
+                                กำลังส่ง...</span>
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </section>
+
+        <!-- ===================== VIEW: DASHBOARD ===================== -->
+        <section class="view" id="viewDashboard">
+            <div class="page-hero">
+                <div class="hero-text">
+                    <h1>Safety Dashboard</h1>
+                    <p>Safety Performance Indicators (SPIs) — ติดตามแนวโน้มเพื่อป้องกันอุบัติเหตุล่วงหน้า</p>
+                </div>
+            </div>
+
+            <div class="stats-row" id="statsRow">
+                <div class="stat-card">
+                    <div class="stat-val" id="statTotal">—</div>
+                    <div class="stat-label">รายงานทั้งหมด</div>
+                </div>
+                <div class="stat-card accent-orange">
+                    <div class="stat-val" id="statThisMonth">—</div>
+                    <div class="stat-label">เดือนนี้</div>
+                </div>
+                <div class="stat-card accent-red">
+                    <div class="stat-val" id="statCritical">—</div>
+                    <div class="stat-label">ระดับวิกฤติ</div>
+                </div>
+                <div class="stat-card accent-green">
+                    <div class="stat-val" id="statClosed">—</div>
+                    <div class="stat-label">ดำเนินการแล้ว</div>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3>ประเภทรายงาน</h3>
+                    <canvas id="chartType" height="240"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>ระดับความรุนแรง</h3>
+                    <canvas id="chartSeverity" height="240"></canvas>
+                </div>
+                <div class="chart-card chart-wide">
+                    <h3>จำนวนรายงานรายเดือน (แนวโน้ม)</h3>
+                    <canvas id="chartTrend" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Human Factors Top 5</h3>
+                    <canvas id="chartHF" height="240"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>ATA Chapter ที่พบบ่อย</h3>
+                    <canvas id="chartATA" height="240"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== VIEW: RECORDS ===================== -->
+        <section class="view" id="viewRecords">
+            <div class="page-hero">
+                <div class="hero-text">
+                    <h1>ประวัติรายงาน</h1>
+                    <p>Safety Feedback Loop — ผู้รายงานสามารถติดตามสถานะและการดำเนินการแก้ไข</p>
+                </div>
+                <button class="btn-primary" onclick="loadRecords()" title="ซิงค์ข้อมูลจาก Google Sheets">
+                    <span class="material-symbols-outlined btn-icon">sync</span> รีเฟรชข้อมูล
+                </button>
+            </div>
+
+            <div class="filter-bar">
+                <input type="text" id="searchFilter" class="field-input" placeholder="ค้นหา Ref No., หัวข้อ, ตำแหน่ง..."
+                    oninput="filterRecords()" />
+                <select id="typeFilter" class="field-input filter-select" onchange="filterRecords()">
+                    <option value="">ทุกประเภท</option>
+                    <option>รายงานทั่วไป (Voluntary Report)</option>
+                    <option>รายงานลับ (Confidential Report)</option>
+                </select>
+                <select id="statusFilter" class="field-input filter-select" onchange="filterRecords()">
+                    <option value="">ทุกสถานะ</option>
+                    <option>รอดำเนินการ</option>
+                    <option>กำลังวิเคราะห์</option>
+                    <option>ดำเนินการแล้ว</option>
+                    <option>ปิดเคส</option>
+                </select>
+            </div>
+
+            <div class="records-table-wrap">
+                <table class="records-table" id="recordsTable">
+                    <thead>
+                        <tr>
+                            <th>Ref No.</th>
+                            <th>วันที่</th>
+                            <th>ประเภท</th>
+                            <th>หัวข้อ</th>
+                            <th>ความรุนแรง</th>
+                            <th>สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsBody">
+                        <tr>
+                            <td colspan="6" class="empty-state">กำลังโหลดข้อมูล... กรุณาตั้งค่า Google Sheets ก่อน</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+    </main>
+
+    <!-- ===== TOAST NOTIFICATION ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===== MODAL ===== -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modalTitle">รายละเอียดรายงาน</h3>
+                <button class="modal-close" onclick="closeModal()"><span
+                        class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <div id="adminUpdateSection" style="display: none; width: 100%;">
+                    <div class="field-group">
+                        <label class="field-label" for="actionUpdate">อัปเดตสถานะ / Action Taken by Safety Dept.</label>
+                        <textarea id="actionUpdate" class="field-input" rows="3"
+                            placeholder="บันทึกการดำเนินการ..."></textarea>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="statusUpdate">เปลี่ยนสถานะ</label>
+                        <select id="statusUpdate" class="field-input">
+                            <option value="รอดำเนินการ">รอดำเนินการ</option>
+                            <option value="กำลังวิเคราะห์">กำลังวิเคราะห์</option>
+                            <option value="ดำเนินการแล้ว">ดำเนินการแล้ว</option>
+                            <option value="ปิดเคส">ปิดเคส</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-row" style="width: 100%; justify-content: flex-end;">
+                    <button class="btn-secondary" onclick="printCurrentRecord()"><span
+                            class="material-symbols-outlined btn-icon">print</span> พิมพ์รายการ</button>
+                    <button class="btn-secondary" onclick="closeModal()">ปิด</button>
+                    <button class="btn-primary" onclick="updateRecord()" id="btnSaveUpdate" style="display: none;"><span
+                            class="material-symbols-outlined btn-icon">save</span> บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
